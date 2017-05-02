@@ -683,7 +683,7 @@ CPLErr ImgRasterGdal::svm(ImgRasterGdal& imgWriter, const AppFactory& app){
         if(verbose_opt[0]>=1)
           std::cout << "opening prior image " << priorimg_opt[0] << std::endl;
         priorReader.open(priorimg_opt[0]);
-        assert(priorReader.nrOfCol()==.nrOfCol());
+        assert(priorReader.nrOfCol()==nrOfCol());
         assert(priorReader.nrOfRow()==nrOfRow());
       }
 
