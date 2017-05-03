@@ -720,7 +720,7 @@ void ImgRasterGdal::registerDriver()
  * @param app application options
  **/
 ImgRasterGdal::ImgRasterGdal(const app::AppFactory &app) {
-  ImgRasterGdal();
+  reset();
   //input
   Optionpk<std::string> input_opt("i", "input", "input filename");
   Optionpk<std::string> resample_opt("r", "r", "resample: GRIORA_NearestNeighbour|GRIORA_Bilinear|GRIORA_Cubic|GRIORA_CubicSpline|GRIORA_Lanczos|GRIORA_Average|GRIORA_Average|GRIORA_Gauss (check http://www.gdal.org/gdal_8h.html#a640ada511cbddeefac67c548e009d5a)","GRIORA_NearestNeighbour");
@@ -775,19 +775,17 @@ ImgRasterGdal::ImgRasterGdal(const app::AppFactory &app) {
     throw(helpStream.str());//help was invoked, stop processing
   }
   if(app.empty()){
-    ImgRasterGdal();
+    reset();
   }
   else if(input_opt.empty()){
     if(nsample_opt.empty()){
       std::ostringstream errorStream;
       errorStream << "Warning: no number of samples (use option -ns). Returning empty image" << std::endl;
-      ImgRasterGdal();
       throw(errorStream.str());
     }
     if(nline_opt.empty()){
       std::ostringstream errorStream;
       errorStream << "Warning: no number of lines (use option -nl). Returning empty image" << std::endl;
-      ImgRasterGdal();
       throw(errorStream.str());
     }
     GDALDataType theType=getGDALDataType(otype_opt[0]);
