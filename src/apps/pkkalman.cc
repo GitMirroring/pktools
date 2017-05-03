@@ -322,9 +322,14 @@ int main(int argc,char **argv) {
   }
 
   if(down_opt.empty()){
+    // calculate the downsampling factor
     double resModel=imgReaderModel1.getDeltaX();
     double resObs=imgReaderObs.getDeltaX();
-    int down=static_cast<int>(ceil(resModel/resObs));
+    double down_f=resModel/resObs;
+    // round up to the next integer value, unless we already have
+    // an integer (or a value close enough)
+    int down=static_cast<int>(ceil(down_f - eps_opt[0]));
+    // the downsampling factor should be odd
     if(!(down%2))
       down+=1;
     down_opt.push_back(down);
