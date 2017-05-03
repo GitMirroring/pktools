@@ -477,7 +477,7 @@ int main(int argc,char **argv) {
               imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
               if(modRow<0||modRow>=imgReaderModel1.nrOfRow()){
                 cerr << "Error: geo coordinates (" << geox << "," << geoy << ") not covered in model image " << imgReaderModel1.getFileName() << endl;
-                assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
+                //assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
               }
 
               int readModelBand=(model_opt.size()==nmodel)? 0:0;
@@ -586,7 +586,7 @@ int main(int argc,char **argv) {
           for(unsigned int irow=jrow;irow<jrow+down_opt[0]&&irow<nrow;++irow){
             imgWriterEst.image2geo(0,irow,geox,geoy);
             imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
-            assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
+            //assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
             imgReaderModel1.readData(estReadBuffer,modRow,readModelBand,theResample);
             if(modelmask_opt.size())
               imgReaderModel1Mask.readData(modelMaskLineBuffer,modRow,readModelMaskBand);
@@ -603,7 +603,7 @@ int main(int argc,char **argv) {
               for(unsigned int icol=jcol;icol<jcol+down_opt[0]&&icol<ncol;++icol){
                 imgWriterEst.image2geo(icol,irow,geox,geoy);
                 imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
-                assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
+                //assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
                 bool modelIsNoData=false;
                 if(modelmask_opt.size())
                   modelIsNoData=imgReaderModel1Mask.isNoData(modelMaskLineBuffer[modCol]);
@@ -837,7 +837,7 @@ int main(int argc,char **argv) {
             imgUpdaterUncert.image2geo(0,irow,geox,geoy);
             if(model_opt.size()==nmodel){
               imgReaderModel2.geo2image(geox,geoy,modCol,modRow);
-              assert(modRow>=0&&modRow<imgReaderModel2.nrOfRow());
+              //assert(modRow>=0&&modRow<imgReaderModel2.nrOfRow());
               imgReaderModel2.readData(model2LineBuffer,modRow,readModel2Band,theResample);
               imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
             }
@@ -845,7 +845,7 @@ int main(int argc,char **argv) {
               imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
               imgReaderModel1.readData(model2LineBuffer,modRow,readModel2Band,theResample);
             }
-            assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
+            //assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
             imgReaderModel1.readData(model1LineBuffer,modRow,readModel1Band,theResample);
 
             if(modelmask_opt.size()){
@@ -1155,7 +1155,7 @@ int main(int argc,char **argv) {
               imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
               if(modRow<0||modRow>=imgReaderModel1.nrOfRow()){
                 cerr << "Error: geo coordinates (" << geox << "," << geoy << ") not covered in model image " << imgReaderModel1.getFileName() << endl;
-                assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
+                //assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
               }
 
               unsigned int readModelBand=(model_opt.size()==nmodel)? 0:nmodel-1;
@@ -1264,7 +1264,7 @@ int main(int argc,char **argv) {
           for(unsigned int irow=jrow;irow<jrow+down_opt[0]&&irow<nrow;++irow){
             imgWriterEst.image2geo(0,irow,geox,geoy);
             imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
-            assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
+            //assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
             imgReaderModel1.readData(estReadBuffer,modRow,readModelBand,theResample);
             if(modelmask_opt.size())
               imgReaderModel1Mask.readData(modelMaskLineBuffer,modRow,readModelMaskBand);
@@ -1281,7 +1281,7 @@ int main(int argc,char **argv) {
               for(unsigned int icol=jcol;icol<jcol+down_opt[0]&&icol<ncol;++icol){
                 imgWriterEst.image2geo(icol,irow,geox,geoy);
                 imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
-                assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
+                //assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
                 bool modelIsNoData=false;
                 if(modelmask_opt.size())
                   modelIsNoData=imgReaderModel1Mask.isNoData(modelMaskLineBuffer[modCol]);
@@ -1515,7 +1515,7 @@ int main(int argc,char **argv) {
             imgUpdaterUncert.image2geo(0,irow,geox,geoy);
             if(model_opt.size()==nmodel){
               imgReaderModel2.geo2image(geox,geoy,modCol,modRow);
-              assert(modRow>=0&&modRow<imgReaderModel2.nrOfRow());
+              //assert(modRow>=0&&modRow<imgReaderModel2.nrOfRow());
               imgReaderModel2.readData(model2LineBuffer,modRow,readModel2Band,theResample);
               imgReaderModel1.geo2image(geox,geoy,modCol,modRow);
             }
@@ -1524,7 +1524,7 @@ int main(int argc,char **argv) {
               imgReaderModel1.readData(model2LineBuffer,modRow,readModel2Band,theResample);
             }
 
-            assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
+            //assert(modRow>=0&&modRow<imgReaderModel1.nrOfRow());
             imgReaderModel1.readData(model1LineBuffer,modRow,readModel1Band,theResample);
             if(modelmask_opt.size()){
               imgReaderModel1Mask.readData(model1MaskLineBuffer,modRow,readModel1MaskBand);
