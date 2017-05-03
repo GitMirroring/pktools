@@ -886,10 +886,16 @@ ImgRasterGdal::ImgRasterGdal(const app::AppFactory &app) {
     gt[5]=-dy_opt[0];//todo: a$-cos(\alpha)\cdot\textrm{Yres}
     setGeoTransform(gt);
 
-    int nBufXSize=abs(static_cast<unsigned int>(ceil((lrx_opt[0]-ulx_opt[0])/dx_opt[0])));
-    int nBufYSize=abs(static_cast<unsigned int>(ceil((uly_opt[0]-lry_opt[0])/dy_opt[0])));
-    m_ncol=nBufXSize;
-    m_nrow=nBufYSize;
+    // calculate image size based on bounding box and resolution
+    double bufXSize=fabs((lrx_opt[0]-ulx_opt[0])/dx_opt[0]);
+    double bufYSize=fabs((uly_opt[0]-lry_opt[0])/dy_opt[0]);
+
+    // round up to the next integer value, unless we already have
+    // an integer (or a value close enough)
+    double eps=0.00001;
+    m_ncol=static_cast<int>(ceil(bufXSize-eps));
+    m_nrow=static_cast<int>(ceil(bufYSize-eps));
+
     //todo: support user defined selection of bands
     // m_nband=band_opt.size();
   }
