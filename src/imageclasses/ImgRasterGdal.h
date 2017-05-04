@@ -754,18 +754,17 @@ template<typename T> CPLErr ImgRasterGdal::readData(std::vector<T>& buffer, int 
   CPLErr returnValue=CE_None;
   std::vector<T> readBuffer_upper;
   std::vector<T> readBuffer_lower;
+  double upperRow, lowerRow;
   if(buffer.size()!=maxCol-minCol+1)
     buffer.resize(maxCol-minCol+1);
-  double upperRow=row-0.5;
-  upperRow=static_cast<int>(upperRow);
-  double lowerRow=row+0.5;
-  lowerRow=static_cast<int>(lowerRow);
   switch(resample){
   case(BILINEAR):
-    if(lowerRow>=nrOfRow())
-      lowerRow=nrOfRow()-1;
+    upperRow=static_cast<int>(row-0.5);
     if(upperRow<0)
       upperRow=0;
+    lowerRow=upperRow+1.0;
+    if(lowerRow>=nrOfRow())
+      lowerRow=nrOfRow()-1;
     returnValue=readData(readBuffer_upper,minCol,maxCol,static_cast<int>(upperRow),band);
     returnValue=readData(readBuffer_lower,minCol,maxCol,static_cast<int>(lowerRow),band);
     //do interpolation in y

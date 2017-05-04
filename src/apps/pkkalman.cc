@@ -498,12 +498,10 @@ int main(int argc,char **argv) {
                       continue;
                     }
                   }
-                  lowerCol=modCol-0.5;
-                  lowerCol=static_cast<int>(lowerCol);
-                  upperCol=modCol+0.5;
-                  upperCol=static_cast<int>(upperCol);
+                  lowerCol=static_cast<int>(modCol-0.5);
                   if(lowerCol<0)
                     lowerCol=0;
+                  upperCol=lowerCol+1.0;
                   if(upperCol>=imgReaderModel1.nrOfCol())
                     upperCol=imgReaderModel1.nrOfCol()-1;
                   double modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
@@ -607,12 +605,10 @@ int main(int argc,char **argv) {
                 bool modelIsNoData=false;
                 if(modelmask_opt.size())
                   modelIsNoData=imgReaderModel1Mask.isNoData(modelMaskLineBuffer[modCol]);
-                lowerCol=modCol-0.5;
-                lowerCol=static_cast<int>(lowerCol);
-                upperCol=modCol+0.5;
-                upperCol=static_cast<int>(upperCol);
+                lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
                 double modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
@@ -904,12 +900,10 @@ int main(int argc,char **argv) {
                 if(modelmask_opt.size())
                   model1IsNoData=imgReaderModel1Mask.isNoData(model1MaskLineBuffer[modCol]);
 
-                lowerCol=modCol-0.5;
-                lowerCol=static_cast<int>(lowerCol);
-                upperCol=modCol+0.5;
-                upperCol=static_cast<int>(upperCol);
+                lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
                 double modValue1=(modCol-0.5-lowerCol)*model1LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model1LineBuffer[lowerCol];
@@ -922,12 +916,10 @@ int main(int argc,char **argv) {
 
                 if(modelmask_opt.size())
                   model2IsNoData=imgReaderModel1Mask.isNoData(model2MaskLineBuffer[modCol]);
-                lowerCol=modCol-0.5;
-                lowerCol=static_cast<int>(lowerCol);
-                upperCol=modCol+0.5;
-                upperCol=static_cast<int>(upperCol);
+                lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
                 double modValue2=(modCol-0.5-lowerCol)*model2LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model2LineBuffer[lowerCol];
@@ -1176,12 +1168,10 @@ int main(int argc,char **argv) {
                       continue;
                     }
                   }
-                  lowerCol=modCol-0.5;
-                  lowerCol=static_cast<int>(lowerCol);
-                  upperCol=modCol+0.5;
-                  upperCol=static_cast<int>(upperCol);
+                  lowerCol=static_cast<int>(modCol-0.5);
                   if(lowerCol<0)
                     lowerCol=0;
+                  upperCol=lowerCol+1.0;
                   if(upperCol>=imgReaderModel1.nrOfCol())
                     upperCol=imgReaderModel1.nrOfCol()-1;
                   double modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
@@ -1285,12 +1275,10 @@ int main(int argc,char **argv) {
                 bool modelIsNoData=false;
                 if(modelmask_opt.size())
                   modelIsNoData=imgReaderModel1Mask.isNoData(modelMaskLineBuffer[modCol]);
-                lowerCol=modCol-0.5;
-                lowerCol=static_cast<int>(lowerCol);
-                upperCol=modCol+0.5;
-                upperCol=static_cast<int>(upperCol);
+                lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
                 double modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
@@ -1581,12 +1569,10 @@ int main(int argc,char **argv) {
                 if(modelmask_opt.size())
                   model1IsNoData=imgReaderModel1Mask.isNoData(model1MaskLineBuffer[modCol]);
 
-                lowerCol=modCol-0.5;
-                lowerCol=static_cast<int>(lowerCol);
-                upperCol=modCol+0.5;
-                upperCol=static_cast<int>(upperCol);
+                lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
                 double modValue1=(modCol-0.5-lowerCol)*model1LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model1LineBuffer[lowerCol];
@@ -1599,12 +1585,10 @@ int main(int argc,char **argv) {
 
                 if(modelmask_opt.size())
                   model2IsNoData=imgReaderModel1Mask.isNoData(model2MaskLineBuffer[modCol]);
-                lowerCol=modCol-0.5;
-                lowerCol=static_cast<int>(lowerCol);
-                upperCol=modCol+0.5;
-                upperCol=static_cast<int>(upperCol);
+                lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
                 double modValue2=(modCol-0.5-lowerCol)*model2LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model2LineBuffer[lowerCol];
