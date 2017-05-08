@@ -762,6 +762,8 @@ template<typename T> CPLErr ImgRasterGdal::readData(std::vector<T>& buffer, int 
     upperRow=static_cast<int>(row-0.5);
     if(upperRow<0)
       upperRow=0;
+    if(upperRow>=nrOfRow())
+      upperRow=nrOfRow()-1;
     lowerRow=upperRow+1.0;
     if(lowerRow>=nrOfRow())
       lowerRow=nrOfRow()-1;
@@ -769,7 +771,17 @@ template<typename T> CPLErr ImgRasterGdal::readData(std::vector<T>& buffer, int 
     returnValue=readData(readBuffer_lower,minCol,maxCol,static_cast<int>(lowerRow),band);
     //do interpolation in y
     for(int icol=0;icol<maxCol-minCol+1;++icol){
-      buffer[icol]=(lowerRow-row+0.5)*readBuffer_upper[icol]+(1-lowerRow+row-0.5)*readBuffer_lower[icol];
+      if(!isNoData(readBuffer_upper[icol])){
+        if(!isNoData(readBuffer_lower[icol])){
+          buffer[icol]=(lowerRow-row+0.5)*readBuffer_upper[icol]+(1-lowerRow+row-0.5)*readBuffer_lower[icol];
+        }
+        else{
+          buffer[icol]=readBuffer_upper[icol];
+        }
+      }
+      else{
+        buffer[icol]=readBuffer_lower[icol];
+      }
     }
     break;
   default:

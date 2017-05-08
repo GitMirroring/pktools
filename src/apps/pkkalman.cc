@@ -501,10 +501,23 @@ int main(int argc,char **argv) {
                   lowerCol=static_cast<int>(modCol-0.5);
                   if(lowerCol<0)
                     lowerCol=0;
+                  if(lowerCol>=imgReaderModel1.nrOfCol())
+                    lowerCol=imgReaderModel1.nrOfCol()-1;
                   upperCol=lowerCol+1.0;
                   if(upperCol>=imgReaderModel1.nrOfCol())
                     upperCol=imgReaderModel1.nrOfCol()-1;
-                  double modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
+                  double modValue;
+                  if(!imgReaderModel1.isNoData(estReadBuffer[lowerCol])){
+                    if(!imgReaderModel1.isNoData(estReadBuffer[upperCol])){
+                      modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
+                    }
+                    else{
+                      modValue=estReadBuffer[lowerCol];
+                    }
+                  }
+                  else{
+                    modValue=estReadBuffer[upperCol];
+                  }
                   // double modValue=estReadBuffer[modCol];
                   if(imgReaderModel1.isNoData(modValue)){
                     estWriteBuffer[icol]=obsnodata_opt[0];
@@ -608,10 +621,23 @@ int main(int argc,char **argv) {
                 lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                if(lowerCol>=imgReaderModel1.nrOfCol())
+                  lowerCol=imgReaderModel1.nrOfCol()-1;
                 upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
-                double modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
+                double modValue;
+                if(!imgReaderModel1.isNoData(estReadBuffer[lowerCol])){
+                  if(!imgReaderModel1.isNoData(estReadBuffer[upperCol])){
+                    modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
+                  }
+                  else{
+                    modValue=estReadBuffer[lowerCol];
+                  }
+                }
+                else{
+                  modValue=estReadBuffer[upperCol];
+                }
                 // double modValue=estReadBuffer[modCol];
                 double errMod=uncertModel_opt[0];//*stdDev*stdDev;
                 modelIsNoData=modelIsNoData||imgReaderModel1.isNoData(modValue);
@@ -903,10 +929,23 @@ int main(int argc,char **argv) {
                 lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                if(lowerCol>=imgReaderModel1.nrOfCol())
+                  lowerCol=imgReaderModel1.nrOfCol()-1;
                 upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
-                double modValue1=(modCol-0.5-lowerCol)*model1LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model1LineBuffer[lowerCol];
+                double modValue1;
+                if(!imgReaderModel1.isNoData(model1LineBuffer[lowerCol])){
+                  if(!imgReaderModel1.isNoData(model1LineBuffer[upperCol])){
+                    modValue1=(modCol-0.5-lowerCol)*model1LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model1LineBuffer[lowerCol];
+                  }
+                  else{
+                    modValue1=model1LineBuffer[lowerCol];
+                  }
+                }
+                else{
+                  modValue1=model1LineBuffer[upperCol];
+                }
                 model1IsNoData=model1IsNoData||imgReaderModel1.isNoData(modValue1);
                 if(model_opt.size()==nmodel)
                   imgReaderModel2.geo2image(geox,geoy,modCol,modRow);
@@ -916,13 +955,27 @@ int main(int argc,char **argv) {
 
                 if(modelmask_opt.size())
                   model2IsNoData=imgReaderModel1Mask.isNoData(model2MaskLineBuffer[modCol]);
+
                 lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                if(lowerCol>=imgReaderModel1.nrOfCol())
+                  lowerCol=imgReaderModel1.nrOfCol()-1;
                 upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
-                double modValue2=(modCol-0.5-lowerCol)*model2LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model2LineBuffer[lowerCol];
+                double modValue2;
+                if(!imgReaderModel1.isNoData(model2LineBuffer[lowerCol])){
+                  if(!imgReaderModel1.isNoData(model2LineBuffer[upperCol])){
+                    modValue2=(modCol-0.5-lowerCol)*model2LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model2LineBuffer[lowerCol];
+                  }
+                  else{
+                    modValue2=model2LineBuffer[lowerCol];
+                  }
+                }
+                else{
+                  modValue2=model2LineBuffer[upperCol];
+                }
                 model2IsNoData=model2IsNoData||imgReaderModel1.isNoData(modValue2);
                 bool obsIsNoData=false;
                 if(observationmask_opt.size())
@@ -1171,10 +1224,23 @@ int main(int argc,char **argv) {
                   lowerCol=static_cast<int>(modCol-0.5);
                   if(lowerCol<0)
                     lowerCol=0;
+                  if(lowerCol>=imgReaderModel1.nrOfCol())
+                    lowerCol=imgReaderModel1.nrOfCol()-1;
                   upperCol=lowerCol+1.0;
                   if(upperCol>=imgReaderModel1.nrOfCol())
                     upperCol=imgReaderModel1.nrOfCol()-1;
-                  double modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
+                  double modValue;
+                  if(!imgReaderModel1.isNoData(estReadBuffer[lowerCol])){
+                    if(!imgReaderModel1.isNoData(estReadBuffer[upperCol])){
+                      modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
+                    }
+                    else{
+                      modValue=estReadBuffer[lowerCol];
+                    }
+                  }
+                  else{
+                    modValue=estReadBuffer[upperCol];
+                  }
                   // double modValue=estReadBuffer[modCol];
                   if(imgReaderModel1.isNoData(modValue)){
                     estWriteBuffer[icol]=obsnodata_opt[0];
@@ -1278,10 +1344,23 @@ int main(int argc,char **argv) {
                 lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                if(lowerCol>=imgReaderModel1.nrOfCol())
+                  lowerCol=imgReaderModel1.nrOfCol()-1;
                 upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
-                double modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
+                double modValue;
+                if(!imgReaderModel1.isNoData(estReadBuffer[lowerCol])){
+                  if(!imgReaderModel1.isNoData(estReadBuffer[upperCol])){
+                    modValue=(modCol-0.5-lowerCol)*estReadBuffer[upperCol]+(1-modCol+0.5+lowerCol)*estReadBuffer[lowerCol];
+                  }
+                  else{
+                    modValue=estReadBuffer[lowerCol];
+                  }
+                }
+                else{
+                  modValue=estReadBuffer[upperCol];
+                }
                 // double modValue=estReadBuffer[modCol];
                 double errMod=uncertModel_opt[0];//*stdDev*stdDev;
                 modelIsNoData=modelIsNoData||imgReaderModel1.isNoData(modValue);
@@ -1572,10 +1651,23 @@ int main(int argc,char **argv) {
                 lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                if(lowerCol>=imgReaderModel1.nrOfCol())
+                  lowerCol=imgReaderModel1.nrOfCol()-1;
                 upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
-                double modValue1=(modCol-0.5-lowerCol)*model1LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model1LineBuffer[lowerCol];
+                double modValue1;
+                if(!imgReaderModel1.isNoData(model1LineBuffer[lowerCol])){
+                  if(!imgReaderModel1.isNoData(model1LineBuffer[upperCol])){
+                    modValue1=(modCol-0.5-lowerCol)*model1LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model1LineBuffer[lowerCol];
+                  }
+                  else{
+                    modValue1=model1LineBuffer[lowerCol];
+                  }
+                }
+                else{
+                  modValue1=model1LineBuffer[upperCol];
+                }
                 model1IsNoData=model1IsNoData||imgReaderModel1.isNoData(modValue1);
                 if(model_opt.size()==nmodel)
                   imgReaderModel2.geo2image(geox,geoy,modCol,modRow);
@@ -1585,13 +1677,27 @@ int main(int argc,char **argv) {
 
                 if(modelmask_opt.size())
                   model2IsNoData=imgReaderModel1Mask.isNoData(model2MaskLineBuffer[modCol]);
+
                 lowerCol=static_cast<int>(modCol-0.5);
                 if(lowerCol<0)
                   lowerCol=0;
+                if(lowerCol>=imgReaderModel1.nrOfCol())
+                  lowerCol=imgReaderModel1.nrOfCol()-1;
                 upperCol=lowerCol+1.0;
                 if(upperCol>=imgReaderModel1.nrOfCol())
                   upperCol=imgReaderModel1.nrOfCol()-1;
-                double modValue2=(modCol-0.5-lowerCol)*model2LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model2LineBuffer[lowerCol];
+                double modValue2;
+                if(!imgReaderModel1.isNoData(model2LineBuffer[lowerCol])){
+                  if(!imgReaderModel1.isNoData(model2LineBuffer[upperCol])){
+                    modValue2=(modCol-0.5-lowerCol)*model2LineBuffer[upperCol]+(1-modCol+0.5+lowerCol)*model2LineBuffer[lowerCol];
+                  }
+                  else{
+                    modValue2=model2LineBuffer[lowerCol];
+                  }
+                }
+                else{
+                  modValue2=model2LineBuffer[upperCol];
+                }
                 model2IsNoData=model2IsNoData||imgReaderModel1.isNoData(modValue2);
                 bool obsIsNoData=false;
                 if(observationmask_opt.size())
