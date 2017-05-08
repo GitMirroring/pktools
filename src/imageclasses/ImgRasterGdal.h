@@ -752,6 +752,7 @@ template<typename T> CPLErr ImgRasterGdal::readData(std::vector<T>& buffer, int 
 template<typename T> CPLErr ImgRasterGdal::readData(std::vector<T>& buffer, int minCol, int maxCol, double row, int band, RESAMPLE resample)
 {
   CPLErr returnValue=CE_None;
+  double eps=0.00001;
   std::vector<T> readBuffer_upper;
   std::vector<T> readBuffer_lower;
   double upperRow, lowerRow;
@@ -759,7 +760,7 @@ template<typename T> CPLErr ImgRasterGdal::readData(std::vector<T>& buffer, int 
     buffer.resize(maxCol-minCol+1);
   switch(resample){
   case(BILINEAR):
-    upperRow=static_cast<int>(row-0.5);
+    upperRow=static_cast<int>(row-0.5+eps);
     if(upperRow<0)
       upperRow=0;
     if(upperRow>=nrOfRow())

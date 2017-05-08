@@ -454,6 +454,7 @@ int main(int argc,char **argv) {
         cerr << "Error opening file " << model_opt[0] << endl;
       }
 
+      double modEps=0.00001;
       double modRow=0;
       double modCol=0;
       double lowerCol=0;
@@ -498,7 +499,7 @@ int main(int argc,char **argv) {
                       continue;
                     }
                   }
-                  lowerCol=static_cast<int>(modCol-0.5);
+                  lowerCol=static_cast<int>(modCol-0.5+modEps);
                   if(lowerCol<0)
                     lowerCol=0;
                   if(lowerCol>=imgReaderModel1.nrOfCol())
@@ -618,7 +619,7 @@ int main(int argc,char **argv) {
                 bool modelIsNoData=false;
                 if(modelmask_opt.size())
                   modelIsNoData=imgReaderModel1Mask.isNoData(modelMaskLineBuffer[modCol]);
-                lowerCol=static_cast<int>(modCol-0.5);
+                lowerCol=static_cast<int>(modCol-0.5+modEps);
                 if(lowerCol<0)
                   lowerCol=0;
                 if(lowerCol>=imgReaderModel1.nrOfCol())
@@ -926,7 +927,7 @@ int main(int argc,char **argv) {
                 if(modelmask_opt.size())
                   model1IsNoData=imgReaderModel1Mask.isNoData(model1MaskLineBuffer[modCol]);
 
-                lowerCol=static_cast<int>(modCol-0.5);
+                lowerCol=static_cast<int>(modCol-0.5+modEps);
                 if(lowerCol<0)
                   lowerCol=0;
                 if(lowerCol>=imgReaderModel1.nrOfCol())
@@ -956,7 +957,7 @@ int main(int argc,char **argv) {
                 if(modelmask_opt.size())
                   model2IsNoData=imgReaderModel1Mask.isNoData(model2MaskLineBuffer[modCol]);
 
-                lowerCol=static_cast<int>(modCol-0.5);
+                lowerCol=static_cast<int>(modCol-0.5+modEps);
                 if(lowerCol<0)
                   lowerCol=0;
                 if(lowerCol>=imgReaderModel1.nrOfCol())
@@ -1177,6 +1178,7 @@ int main(int argc,char **argv) {
         cerr << "Error opening file " << model_opt[0] << endl;
       }
 
+      double modEps=0.00001;
       double modRow=0;
       double modCol=0;
       double lowerCol=0;
@@ -1221,7 +1223,7 @@ int main(int argc,char **argv) {
                       continue;
                     }
                   }
-                  lowerCol=static_cast<int>(modCol-0.5);
+                  lowerCol=static_cast<int>(modCol-0.5+modEps);
                   if(lowerCol<0)
                     lowerCol=0;
                   if(lowerCol>=imgReaderModel1.nrOfCol())
@@ -1341,7 +1343,7 @@ int main(int argc,char **argv) {
                 bool modelIsNoData=false;
                 if(modelmask_opt.size())
                   modelIsNoData=imgReaderModel1Mask.isNoData(modelMaskLineBuffer[modCol]);
-                lowerCol=static_cast<int>(modCol-0.5);
+                lowerCol=static_cast<int>(modCol-0.5+modEps);
                 if(lowerCol<0)
                   lowerCol=0;
                 if(lowerCol>=imgReaderModel1.nrOfCol())
@@ -1648,7 +1650,7 @@ int main(int argc,char **argv) {
                 if(modelmask_opt.size())
                   model1IsNoData=imgReaderModel1Mask.isNoData(model1MaskLineBuffer[modCol]);
 
-                lowerCol=static_cast<int>(modCol-0.5);
+                lowerCol=static_cast<int>(modCol-0.5+modEps);
                 if(lowerCol<0)
                   lowerCol=0;
                 if(lowerCol>=imgReaderModel1.nrOfCol())
@@ -1678,7 +1680,7 @@ int main(int argc,char **argv) {
                 if(modelmask_opt.size())
                   model2IsNoData=imgReaderModel1Mask.isNoData(model2MaskLineBuffer[modCol]);
 
-                lowerCol=static_cast<int>(modCol-0.5);
+                lowerCol=static_cast<int>(modCol-0.5+modEps);
                 if(lowerCol<0)
                   lowerCol=0;
                 if(lowerCol>=imgReaderModel1.nrOfCol())
