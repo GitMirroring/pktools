@@ -17,6 +17,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with pktools.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
+/*
+Changes:
+2017-05-04  Kris Vanhoof (vhoofk): Fix rounding issues in bilinear interpolation
+2017-05-08  Kris Vanhoof (vhoofk): Fix rounding issues in bilinear interpolation
+2017-05-08  Kris Vanhoof (vhoofk): Handle nodata values in bilinear interpolation
+*/
 #ifndef _IMGRASTER_H_
 #define _IMGRASTER_H_
 

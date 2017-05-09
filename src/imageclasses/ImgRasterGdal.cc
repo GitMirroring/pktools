@@ -17,6 +17,10 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with pktools.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
+/*
+Changes:
+2017-05-03  Kris Vanhoof (vhoofk): Fix rounding issues in image size calculation
+*/
 #include <iostream>
 #include "ogr_spatialref.h"
 extern "C" {
