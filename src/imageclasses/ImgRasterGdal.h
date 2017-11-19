@@ -31,6 +31,7 @@ Changes:
 #include <sstream>
 #include <string>
 #include <vector>
+#include <valarray>
 #include <list>
 #include <algorithm>
 #include <utility>
@@ -364,6 +365,7 @@ class ImgRasterGdal : public std::enable_shared_from_this<ImgRasterGdal>
   };
   ///Read pixel cell values for a range of columns for a specific row and band (all indices start counting from 0)
   template<typename T> CPLErr readData(std::vector<T>& buffer, int minCol, int maxCol, int row, int band=0);
+  template<typename T> CPLErr readData(std::valarray<T>& buffer, int minCol, int maxCol, int row, int band=0);
   ///Read pixel cell values for a range of columns for a specific row and band (all indices start counting from 0). The row counter can be floating, in which case a resampling is applied at the row level. You still must apply the resampling at column level. This function will be deprecated, as the GDAL API now supports rasterIO resampling (see http://www.gdal.org/structGDALRasterIOExtraArg.html)
   template<typename T> CPLErr readData(std::vector<T>& buffer, int minCol, int maxCol, double row, int band, RESAMPLE resample);
   ///Read pixel cell values for a range of columns and rows for a specific band (all indices start counting from 0). The buffer is a two dimensional vector (stl vector of stl vector) representing [row][col].
@@ -686,6 +688,136 @@ template<typename T> CPLErr ImgRasterGdal::readData(std::vector<T>& buffer, int 
       }
       else{
         typename std::vector<T>::iterator bufit=buffer.begin();
+        for(index=minindex;index<=maxindex;++index,++bufit){
+          double dvalue=0;
+          switch(getDataType()){
+          case(GDT_Byte):
+            dvalue=theScale*(static_cast<unsigned char*>(m_data[band])[index])+theOffset;
+            break;
+          case(GDT_Int16):
+            dvalue=theScale*(static_cast<short*>(m_data[band])[index])+theOffset;
+            break;
+          case(GDT_UInt16):
+            dvalue=theScale*(static_cast<unsigned short*>(m_data[band])[index])+theOffset;
+            break;
+          case(GDT_Int32):
+            dvalue=theScale*(static_cast<int*>(m_data[band])[index])+theOffset;
+            break;
+          case(GDT_UInt32):
+            dvalue=theScale*(static_cast<unsigned int*>(m_data[band])[index])+theOffset;
+            break;
+          case(GDT_Float32):
+            dvalue=theScale*(static_cast<float*>(m_data[band])[index])+theOffset;
+            break;
+          case(GDT_Float64):
+            dvalue=theScale*(static_cast<double*>(m_data[band])[index])+theOffset;
+            break;
+          default:
+            std::string errorString="Error: data type not supported";
+            throw(errorString);
+            break;
+          }
+          // double dvalue=theScale*(*(static_cast<double*>(m_data[band])+index))+theOffset;
+          *(bufit)=static_cast<T>(dvalue);
+        }
+      }
+    }
+    else if(m_gds){
+      //fetch raster band
+      GDALRasterBand  *poBand;
+      poBand = m_gds->GetRasterBand(band+1);//GDAL uses 1 based index
+      if(buffer.size()!=maxCol-minCol+1)
+        buffer.resize(maxCol-minCol+1);
+      returnValue=poBand->RasterIO(GF_Read,minCol,row,buffer.size(),1,&(buffer[0]),buffer.size(),1,getGDALDataType<T>(),0,0);
+      if(m_scale.size()>band||m_offset.size()>band){
+        for(int index=0;index<buffer.size();++index)
+          buffer[index]=theScale*static_cast<double>(buffer[index])+theOffset;
+      }
+    }
+    else{
+      std::string errorString="Error: m_data nor m_gds set";
+      throw(errorString);
+    }
+    return(returnValue);
+  }
+  catch(std::string errorString){
+    std::cerr << errorString << std::endl;
+    return(CE_Failure);
+  }
+  catch(...){
+    return(CE_Failure);
+  }
+}
+
+/**
+ * @param[out] buffer The valarray with all cell values that were read
+ * @param[in] minCol First column from where to start reading (counting starts from 0)
+ * @param[in] maxCol Last column that must be read (counting starts from 0)
+ * @param[in] row The row number to read (counting starts from 0)
+ * @param[in] band The band number to read (counting starts from 0)
+ **/
+template<typename T> CPLErr ImgRasterGdal::readData(std::valarray<T>& buffer, int minCol, int maxCol, int row, int band)
+{
+  try{
+    if(nrOfBand()<=band){
+      std::string errorString="Error: band number exceeds number of bands in input image";
+      throw(errorString);
+    }
+    if(maxCol<minCol){
+      std::string errorString="Error: maxCol must be larger or equal to minCol";
+      throw(errorString);
+    }
+    if(minCol<0){
+      std::string errorString="Error: col number must be positive";
+      throw(errorString);
+    }
+    if(maxCol<0){
+      std::string errorString="Error: col number must be positive";
+      throw(errorString);
+    }
+    if(row<0){
+      std::string errorString="Error: row number must be positive";
+      throw(errorString);
+    }
+    if(nrOfCol()<=minCol){
+      std::string errorString="Error: col number exceeds number of cols in input image";
+      throw(errorString);
+    }
+    if(nrOfCol()<=maxCol){
+      std::string errorString="Error: col number exceeds number of cols in input image";
+      throw(errorString);
+    }
+    if(nrOfRow()<=row){
+      std::string errorString="Error: row number exceeds number of rows in input image";
+      throw(errorString);
+    }
+    CPLErr returnValue=CE_None;
+    double theScale=1;
+    double theOffset=0;
+    if(m_scale.size()>band||m_offset.size()>band){
+      if(m_scale.size()>band)
+        theScale=m_scale[band];
+      if(m_offset.size()>band)
+        theOffset=m_offset[band];
+    }
+    if(m_data.size()){
+      if(buffer.size()!=maxCol-minCol+1)
+        buffer.resize(maxCol-minCol+1);
+      int index=row*nrOfCol();
+      int minindex=(index+minCol);
+      int maxindex=(index+maxCol);
+      if(getGDALDataType<T>()==getDataType()){//no conversion needed
+        /* buffer.assign(static_cast<T*>(m_data[band])+minindex,static_cast<T*>(m_data[band])+maxindex); */
+        //typename std::vector<T>::iterator bufit=begin(buffer);
+        auto bufit=begin(buffer);
+        for(int ic=minindex;ic<=maxindex;++ic){
+          double dvalue=theScale*(static_cast<T*>(m_data[band])[ic])+theOffset;
+          *(bufit++)=static_cast<T>(dvalue);
+        }
+      }
+      else{
+        //typename std::vector<T>::iterator bufit=buffer.begin();
+        auto bufit=begin(buffer);
         for(index=minindex;index<=maxindex;++index,++bufit){
           double dvalue=0;
           switch(getDataType()){

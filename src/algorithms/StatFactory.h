@@ -22,6 +22,7 @@ along with pktools.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <iostream>
 #include <vector>
+#include <valarray>
 #include <map>
 #include <math.h>
 #include <assert.h>
@@ -36,6 +37,7 @@ along with pktools.  If not, see <http://www.gnu.org/licenses/>.
 #include <gsl/gsl_randist.h>
 #include <gsl/gsl_cdf.h>
 #include <gsl/gsl_statistics.h>
+#include <gsl/gsl_sort.h>
 
 namespace statfactory
 {
@@ -98,16 +100,16 @@ public:
 
   static gsl_rng* getRandomGenerator(unsigned long int theSeed){
     gsl_rng * r;
-    // select random number generator 
+    // select random number generator
     r = gsl_rng_alloc (gsl_rng_mt19937);
     gsl_rng_set(r,theSeed);
     return r;
   }
   void getNodataValues(std::vector<double>& nodatav) const{nodatav=m_noDataValues;};
   bool isNoData(double value) const{
-    if(m_noDataValues.empty()) 
+    if(m_noDataValues.empty())
       return false;
-    else 
+    else
       return find(m_noDataValues.begin(),m_noDataValues.end(),value)!=m_noDataValues.end();
   };
   unsigned int pushNodDataValue(double noDataValue){
@@ -119,6 +121,7 @@ public:
     m_noDataValues=vnodata;
     return m_noDataValues.size();
   };
+  void clearNoData(){m_noDataValues.clear();};
   double getRandomValue(const gsl_rng* r, const std::string type, double a=0, double b=1) const{
     std::map<std::string, DISTRIBUTION_TYPE> m_distMap;
     initDist(m_distMap);
@@ -129,12 +132,12 @@ public:
       break;
     case(gaussian):
     default:
-      randValue = a+gsl_ran_gaussian(r, b); 
+      randValue = a+gsl_ran_gaussian(r, b);
     break;
     }
     return randValue;
   };
-  
+
 
   template<class T> T mymin(const typename std::vector<T>& v) const;
   template<class T> T mymax(const typename std::vector<T>& v) const;
@@ -154,11 +157,16 @@ public:
   template<class T> typename std::vector<T>::iterator mymax(const std::vector<T>& v, typename std::vector<T>::iterator begin, typename std::vector<T>::iterator end, T maxConstraint) const;
   template<class T> typename std::vector<T>::const_iterator absmin(const std::vector<T>& v, typename std::vector<T>::const_iterator begin, typename std::vector<T>::const_iterator end) const;
   template<class T> typename std::vector<T>::const_iterator absmax(const std::vector<T>& v, typename std::vector<T>::const_iterator begin, typename std::vector<T>::const_iterator end) const;
-  
-  template<class T> void minmax(const std::vector<T>& v, typename std::vector<T>::const_iterator begin, typename std::vector<T>::const_iterator end, T& theMin, T& theMax) const;  
+
+  template<class T> void minmax(const std::vector<T>& v, typename std::vector<T>::const_iterator begin, typename std::vector<T>::const_iterator end, T& theMin, T& theMax) const;
   template<class T> T sum(const std::vector<T>& v) const;
   template<class T> double mean(const std::vector<T>& v) const;
   template<class T> void eraseNoData(std::vector<T>& v) const;
+  void eraseBelow(std::vector<double>& v, double min) const;
+  void eraseAbove(std::vector<double>& v, double max) const;
+  void setThreshold(std::vector<double>& v, double min, double max) const;
+  /* void eraseNoData(std::vector<double>& v) const; */
+  //template<class T> void setThreshold(std::vector<T>& v, T min, T max) const;
   template<class T> unsigned int nvalid(const std::vector<T>& v) const;
   template<class T> T median(const std::vector<T>& v) const;
   template<class T> double var(const std::vector<T>& v) const;
@@ -213,6 +221,12 @@ private:
     m_distMap["gaussian"]=gaussian;
     m_distMap["uniform"]=uniform;
   }
+  //static template<class T> bool notWithin(T value, double min, double max)
+  /*   static bool notWithin(double value, double min, double max) */
+  /* { */
+  /*   return(value < min || value > max); */
+  /* } */
+
   std::vector<double> m_noDataValues;
 };
 
@@ -224,12 +238,12 @@ template<class T> inline typename std::vector<T>::const_iterator StatFactory::my
   for(typename std::vector<T>::const_iterator it = begin; it!=end; ++it){
     if(!isNoData(*it)){
       if(isValid){
-	if(*tmpIt>*it)
-	  tmpIt=it;
+  if(*tmpIt>*it)
+    tmpIt=it;
       }
       else{
-	tmpIt=it;
-	isValid=true;
+  tmpIt=it;
+  isValid=true;
       }
     }
   }
@@ -250,12 +264,12 @@ template<class T> inline typename std::vector<T>::iterator StatFactory::mymin(co
   for (typename std::vector<T>::const_iterator it = begin; it!=end; ++it){
     if(!isNoData(*it)){
       if(isValid){
-	if(*tmpIt>*it)
-	  tmpIt=it;
+  if(*tmpIt>*it)
+    tmpIt=it;
       }
       else{
-	tmpIt=it;
-	isValid=true;
+  tmpIt=it;
+  isValid=true;
       }
     }
   }
@@ -279,17 +293,17 @@ template<class T> inline  typename std::vector<T>::const_iterator StatFactory::m
       continue;
     if(isValid){
       if((minConstraint<=*it)&&(*it<minValue)){
-	tmpIt=it;
-	minValue=*it;
+  tmpIt=it;
+  minValue=*it;
       }
     }
     else{
       if(*it<minValue)
-	continue;
+  continue;
       tmpIt=it;
       minValue=*it;
       isValid=true;
-    }    
+    }
   }
   if(isValid)
     return tmpIt;
@@ -311,17 +325,17 @@ template<class T> inline typename std::vector<T>::iterator StatFactory::mymin(co
       continue;
     if(isValid){
       if((minConstraint<=*it)&&(*it<minValue)){
-	tmpIt=it;
-	minValue=*it;
+  tmpIt=it;
+  minValue=*it;
       }
     }
     else{
       if(*it<minConstraint)
-	continue;
+  continue;
       tmpIt=it;
       minValue=*it;
       isValid=true;
-    }    
+    }
   }
   if(isValid)
     return tmpIt;
@@ -342,7 +356,7 @@ template<class T> inline typename std::vector<T>::const_iterator StatFactory::my
       continue;
     if(isValid){
       if(*tmpIt<*it)
-	tmpIt=it;
+  tmpIt=it;
     }
     else{
       tmpIt=it;
@@ -368,7 +382,7 @@ template<class T> inline typename std::vector<T>::iterator StatFactory::mymax(co
       continue;
     if(isValid){
       if(*tmpIt<*it)
-	tmpIt=it;
+  tmpIt=it;
     }
     else{
       tmpIt=it;
@@ -391,21 +405,21 @@ template<class T> inline typename std::vector<T>::const_iterator StatFactory::my
       continue;
     if(isValid){
       if((maxConstraint>=*it)&&(*it>maxValue)){
-	tmpIt=it;
-	maxValue=*it;
+  tmpIt=it;
+  maxValue=*it;
       }
     }
     else{
       if(*it>maxConstraint)
-	continue;
+  continue;
       tmpIt=it;
       maxValue=*it;
       isValid=true;
-    }    
+    }
   }
   if(isValid)
     return tmpIt;
-  else  
+  else
     return end;
 }
 
@@ -419,21 +433,21 @@ template<class T> inline typename std::vector<T>::iterator StatFactory::mymax(co
       continue;
     if(isValid){
       if((maxConstraint>=*it)&&(*it>maxValue)){
-	tmpIt=it;
-	maxValue=*it;
+  tmpIt=it;
+  maxValue=*it;
       }
     }
     else{
       if(*it>maxValue)
-	continue;
+  continue;
       tmpIt=it;
       maxValue=*it;
       isValid=true;
-    }    
+    }
   }
   if(isValid)
     return tmpIt;
-  else  
+  else
     return end;
 }
 
@@ -476,14 +490,14 @@ template<class T> inline T StatFactory::mymin(const std::vector<T>& v) const
       continue;
     if(isValid){
       if((minConstraint<=*it)&&(*it<minValue))
-	minValue=*it;
+  minValue=*it;
     }
     else{
       if(*it<minValue)
-	continue;
+  continue;
       minValue=*it;
       isValid=true;
-    }    
+    }
   }
   if(isValid)
     return minValue;
@@ -538,7 +552,7 @@ template<class T> inline T StatFactory::mymax(const std::vector<T>& v, T maxCons
     }
     else{
       if(*it>maxValue)
-	continue;
+  continue;
       maxValue=*it;
       isValid=true;
     }
@@ -566,7 +580,7 @@ template<class T> inline typename std::vector<T>::const_iterator StatFactory::ab
       continue;
     if(isValid){
       if(abs(*tmpIt)>abs(*it))
-	tmpIt=it;
+  tmpIt=it;
     }
     else{
       tmpIt=it;
@@ -592,7 +606,7 @@ template<class T> inline T StatFactory::absmin(const std::vector<T>& v) const
     throw(errorString);
   }
 }
- 
+
  template<class T> inline typename std::vector<T>::const_iterator StatFactory::absmax(const std::vector<T>& v, typename std::vector<T>::const_iterator begin, typename std::vector<T>::const_iterator end) const
 {
   bool isValid=false;
@@ -602,7 +616,7 @@ template<class T> inline T StatFactory::absmin(const std::vector<T>& v) const
       continue;
     if(isValid){
       if(abs(*tmpIt)<abs(*it))
-	tmpIt=it;
+  tmpIt=it;
     }
     else{
       tmpIt=it;
@@ -628,7 +642,7 @@ template<class T> inline T StatFactory::absmax(const std::vector<T>& v) const
     throw(errorString);
   }
 }
- 
+
 template<class T> inline void StatFactory::minmax(const std::vector<T>& v, typename std::vector<T>::const_iterator begin, typename std::vector<T>::const_iterator end, T& theMin, T& theMax) const
 {
   bool isConstraint=(theMax>theMin);
@@ -640,22 +654,22 @@ template<class T> inline void StatFactory::minmax(const std::vector<T>& v, typen
       continue;
     if(isValid){
       if(isConstraint){
-	if(*it<minConstraint)
-	  continue;
-	if(*it>maxConstraint)
-	  continue;
+        if(*it<minConstraint)
+          continue;
+        if(*it>maxConstraint)
+          continue;
       }
       if(*it<theMin)
-	theMin=*it;
+        theMin=*it;
       if(*it>theMax)
-	theMax=*it;
+        theMax=*it;
     }
     else{
       if(isConstraint){
-	if(*it<minConstraint)
-	  continue;
-	if(*it>maxConstraint)
-	  continue;
+        if(*it<minConstraint)
+          continue;
+        if(*it>maxConstraint)
+          continue;
       }
       theMin=*it;
       theMax=*it;
@@ -716,18 +730,65 @@ template<class T> inline double StatFactory::mean(const std::vector<T>& v) const
   }
 }
 
-template<class T> inline void StatFactory::eraseNoData(std::vector<T>& v) const
-{
-  if(m_noDataValues.size()){
-    typename std::vector<T>::iterator it=v.begin();
-    while(it!=v.end()){
-      if(isNoData(*it))
-	v.erase(it);
-      else
-	++it;
-    }
-  }
-}
+ struct isAbove
+ {
+ isAbove(double maxValue) : m_max(maxValue) {}
+   double m_max;
+   bool operator()(double value)
+   {
+     return value>m_max;
+   }
+ };
+
+ struct isBelow
+ {
+ isBelow(double minValue) : m_min(minValue) {}
+   double m_min;
+   bool operator()(double value)
+   {
+     return value<m_min;
+   }
+ };
+
+ struct notWithin
+ {
+ notWithin(double minValue, double maxValue) : m_min(minValue), m_max(maxValue) {}
+   double m_min;
+   double m_max;
+   bool operator()(double value)
+   {
+     return value<m_min||value>m_max;
+   }
+ };
+
+ //template<class T> inline void StatFactory::setThreshold(std::vector<T>& v, double min, T double) const
+ inline void StatFactory::setThreshold(std::vector<double>& v, double min, double max) const
+ {
+   //apply erase-remove idiom (see https://en.wikipedia.org/wiki/Erase%E2%80%93remove_idiom)
+   v.erase( std::remove_if(v.begin(), v.end(), notWithin(min,max)), v.end() );
+ }
+
+ //template<class T> inline void StatFactory::setThreshold(std::vector<T>& v, double min, T double) const
+ inline void StatFactory::eraseAbove(std::vector<double>& v, double max) const
+ {
+   //apply erase-remove idiom (see https://en.wikipedia.org/wiki/Erase%E2%80%93remove_idiom)
+   v.erase( std::remove_if(v.begin(), v.end(), isAbove(max)), v.end() );
+ }
+
+//template<class T> inline void StatFactory::setThreshold(std::vector<T>& v, double min, T double) const
+ inline void StatFactory::eraseBelow(std::vector<double>& v, double min) const
+   {
+     //apply erase-remove idiom (see https://en.wikipedia.org/wiki/Erase%E2%80%93remove_idiom)
+     v.erase( std::remove_if(v.begin(), v.end(), isBelow(min)), v.end() );
+   }
+
+ template<class T> inline void StatFactory::eraseNoData(std::vector<T>& v) const
+   {
+     //apply erase-remove idiom (see https://en.wikipedia.org/wiki/Erase%E2%80%93remove_idiom)
+     std::vector<double>::const_iterator vit=m_noDataValues.begin();
+     for(vit=m_noDataValues.begin();vit!=m_noDataValues.end();++vit)
+       v.erase( std::remove(v.begin(), v.end(), *vit), v.end() );
+   }
 
  template<class T> unsigned int StatFactory::nvalid(const std::vector<T>& v) const{
   std::vector<T> tmpV=v;
@@ -737,47 +798,49 @@ template<class T> inline void StatFactory::eraseNoData(std::vector<T>& v) const
 
 template<class T> T StatFactory::median(const std::vector<T>& v) const
 {
-  std::vector<T> tmpV=v;
-  eraseNoData(tmpV);
-  if(tmpV.size()){
-    sort(tmpV.begin(),tmpV.end());
-    if(tmpV.size()%2)
-      return tmpV[tmpV.size()/2];
-    else
-      return 0.5*(tmpV[tmpV.size()/2-1]+tmpV[tmpV.size()/2]);
+  if(v.empty()){
+    std::ostringstream s;
+    s<<"Error: input is empty";
+    throw(s.str());
   }
-  else if(m_noDataValues.size())
-    return m_noDataValues[0];
-  else{
-    std::string errorString="Error: no valid data found";
-    throw(errorString);
-  }
+  std::vector<double> inputSort;
+  inputSort.assign(v.begin(),v.end());
+  size_t stride=1;
+  gsl_sort(&(inputSort[0]),stride,inputSort.size());
+  return gsl_stats_median_from_sorted_data(&(inputSort[0]),stride,inputSort.size());
 }
 
 template<class T> double StatFactory::var(const std::vector<T>& v) const
 {
-  typename std::vector<T>::const_iterator it;
-  unsigned int validSize=0;
-  double m1=0;
-  double m2=0;
-  for (it = v.begin(); it!= v.end(); ++it){
-    if(isNoData(*it))
-      continue;
-    m1+=*it;
-    m2+=(*it)*(*it);
-    ++validSize;
+  if(v.empty()){
+    std::ostringstream s;
+    s<<"Error: input is empty";
+    throw(s.str());
   }
-  if(validSize){
-    m2/=validSize;
-    m1/=validSize;
-    return m2-m1*m1;
-  }
-  else if(m_noDataValues.size())
-    return m_noDataValues[0];
-  else{
-    std::string errorString="Error: no valid data found";
-    throw(errorString);
-  }
+  size_t stride=1;
+  return gsl_stats_variance(&(v[0]),stride,v.size());
+  /* typename std::vector<T>::const_iterator it; */
+  /* unsigned int validSize=0; */
+  /* double m1=0; */
+  /* double m2=0; */
+  /* for (it = v.begin(); it!= v.end(); ++it){ */
+  /*   if(isNoData(*it)) */
+  /*     continue; */
+  /*   m1+=*it; */
+  /*   m2+=(*it)*(*it); */
+  /*   ++validSize; */
+  /* } */
+  /* if(validSize){ */
+  /*   m2/=validSize; */
+  /*   m1/=validSize; */
+  /*   return m2-m1*m1; */
+  /* } */
+  /* else if(m_noDataValues.size()) */
+  /*   return m_noDataValues[0]; */
+  /* else{ */
+  /*   std::string errorString="Error: no valid data found"; */
+  /*   throw(errorString); */
+  /* } */
 }
 
 template<class T> double StatFactory::moment(const std::vector<T>& v, int n) const
@@ -841,31 +904,39 @@ template<class T> double StatFactory::kurtosis(const std::vector<T>& v) const
 
 template<class T> void StatFactory::meanVar(const std::vector<T>& v, double& m1, double& v1) const
 {
-  typename std::vector<T>::const_iterator it;
-  unsigned int validSize=0;
-  m1=0;
-  v1=0;
-  double m2=0;
-  for (it = v.begin(); it!= v.end(); ++it){
-    if(isNoData(*it))
-      continue;
-    m1+=*it;
-    m2+=(*it)*(*it);
-    ++validSize;
+  if(v.empty()){
+    std::ostringstream s;
+    s<<"Error: input is empty";
+    throw(s.str());
   }
-  if(validSize){
-    m2/=validSize;
-    m1/=validSize;
-    v1=m2-m1*m1;
-  }
-  else if(m_noDataValues.size()){
-    m1=m_noDataValues[0];
-    v1=m_noDataValues[0];
-  }
-  else{
-    std::string errorString="Error: no valid data found";
-    throw(errorString);
-  }
+  size_t stride=1; 
+  m1=gsl_stats_mean(&(v[0]),stride,v.size());
+  v1=gsl_stats_variance(&(v[0]),stride,v.size());
+  /* typename std::vector<T>::const_iterator it; */
+  /* unsigned int validSize=0; */
+  /* m1=0; */
+  /* v1=0; */
+  /* double m2=0; */
+  /* for (it = v.begin(); it!= v.end(); ++it){ */
+  /*   if(isNoData(*it)) */
+  /*     continue; */
+  /*   m1+=*it; */
+  /*   m2+=(*it)*(*it); */
+  /*   ++validSize; */
+  /* } */
+  /* if(validSize){ */
+  /*   m2/=validSize; */
+  /*   m1/=validSize; */
+  /*   v1=m2-m1*m1; */
+  /* } */
+  /* else if(m_noDataValues.size()){ */
+  /*   m1=m_noDataValues[0]; */
+  /*   v1=m_noDataValues[0]; */
+  /* } */
+  /* else{ */
+  /*   std::string errorString="Error: no valid data found"; */
+  /*   throw(errorString); */
+  /* } */
 }
 
 template<class T1, class T2> void StatFactory::scale2byte(const std::vector<T1>& input, std::vector<T2>& output, unsigned char lbound,  unsigned char ubound) const
@@ -1069,19 +1140,19 @@ template<class T> void  StatFactory::distribution2d(const std::vector<T>& inputX
     for(int binX=0;binX<nbin;++binX){
       outputfile << std::endl;
       for(int binY=0;binY<nbin;++binY){
-	double binValueX=0;
-	if(nbin==maxX-minX+1)
-	  binValueX=minX+binX;
-	else
-	  binValueX=minX+static_cast<double>(maxX-minX)*(binX+0.5)/nbin;
-	double binValueY=0;
-	if(nbin==maxY-minY+1)
-	  binValueY=minY+binY;
-	else
-	  binValueY=minY+static_cast<double>(maxY-minY)*(binY+0.5)/nbin;
+  double binValueX=0;
+  if(nbin==maxX-minX+1)
+    binValueX=minX+binX;
+  else
+    binValueX=minX+static_cast<double>(maxX-minX)*(binX+0.5)/nbin;
+  double binValueY=0;
+  if(nbin==maxY-minY+1)
+    binValueY=minY+binY;
+  else
+    binValueY=minY+static_cast<double>(maxY-minY)*(binY+0.5)/nbin;
         double value=0;
         value=static_cast<double>(output[binX][binY])/npoint;
-	outputfile << binValueX << " " << binValueY << " " << value << std::endl;
+  outputfile << binValueX << " " << binValueY << " " << value << std::endl;
         /* double value=static_cast<double>(output[binX][binY])/npoint; */
         /* outputfile << (maxX-minX)*bin/(nbin-1)+minX << " " << (maxY-minY)*bin/(nbin-1)+minY << " " << value << std::endl; */
       }
@@ -1162,7 +1233,7 @@ template<class T> T  StatFactory::percentile(const std::vector<T>& input, typena
   while(vit!=inputSort.end()){
     if(maximum>minimum){
       if(*vit<minimum||*vit>maximum)
-	inputSort.erase(vit);
+  inputSort.erase(vit);
     }
     else
       ++vit;
@@ -1200,7 +1271,7 @@ template<class T> void StatFactory::normalize_pct(std::vector<T>& input) const{
       *it=100.0*(*it)/total;
   }
 }
- 
+
 template<class T> double StatFactory::rmse(const std::vector<T>& x, const std::vector<T>& y) const{
   if(x.size()!=y.size()){
     std::ostringstream s;
@@ -1303,29 +1374,29 @@ template<class T> double StatFactory::correlation(const std::vector<T>& x, const
       if (j < 0 || j >= y.size())
         continue;
       else if(isNoData(x[i])||isNoData(y[j]))
-	continue;
+  continue;
       else{
-	isValid=true;
-	if(i<0){
-	  std::ostringstream s;
-	  s<<"Error: i must be positive";
-	  throw(s.str());
-	}
-	if(i>=x.size()){
-	  std::ostringstream s;
-	  s<<"Error: i must be smaller than x.size()";
-	  throw(s.str());
-	}
-	if(j<0){
-	  std::ostringstream s;
-	  s<<"Error: j must be positive";
-	  throw(s.str());
-	}
-	if(j>=y.size()){
-	  std::ostringstream s;
-	  s<<"Error: j must be smaller than y.size()";
-	  throw(s.str());
-	}
+  isValid=true;
+  if(i<0){
+    std::ostringstream s;
+    s<<"Error: i must be positive";
+    throw(s.str());
+  }
+  if(i>=x.size()){
+    std::ostringstream s;
+    s<<"Error: i must be smaller than x.size()";
+    throw(s.str());
+  }
+  if(j<0){
+    std::ostringstream s;
+    s<<"Error: j must be positive";
+    throw(s.str());
+  }
+  if(j>=y.size()){
+    std::ostringstream s;
+    s<<"Error: j must be smaller than y.size()";
+    throw(s.str());
+  }
         sXY += (x[i] - meanX) * (y[j] - meanY);
       }
     }
@@ -1418,20 +1489,20 @@ template<class T> void StatFactory::interpolateNoData(const std::vector<double>&
     typename std::vector<T>::iterator itWavelength=wavelengthOut.begin();
     while(itValue!=validIn.end()&&itWavelength!=wavelengthOut.end()){
       if(isNoData(*itValue)){
-	validIn.erase(itValue);
-	wavelengthOut.erase(itWavelength);
+  validIn.erase(itValue);
+  wavelengthOut.erase(itWavelength);
       }
       else{
-	++itValue;
-	++itWavelength;
+  ++itValue;
+  ++itWavelength;
       }
     }
     if(validIn.size()>1){
       try{
-	interpolateUp(wavelengthOut, validIn, wavelengthIn, type, output, verbose);
+  interpolateUp(wavelengthOut, validIn, wavelengthIn, type, output, verbose);
       }
       catch(...){
-	output=input;
+  output=input;
       }
     }
     else//we can not interpolate if no valid data
@@ -1490,7 +1561,7 @@ template<class T> void StatFactory::interpolateUp(const std::vector<double>& wav
 // template<class T> void StatFactory::interpolateUp(const std::vector<double>& wavelengthIn, const std::vector< std::vector<T> >& input, const std::vector<double>& wavelengthOut, const std::string& type, std::vector< std::vector<T> >& output, bool verbose){
 //   assert(wavelengthIn.size());
 //   assert(wavelengthOut.size());
-//   int nsample=input.size();  
+//   int nsample=input.size();
 //   int nband=wavelengthIn.size();
 //   output.clear();
 //   output.resize(nsample);
@@ -1500,7 +1571,7 @@ template<class T> void StatFactory::interpolateUp(const std::vector<double>& wav
 //   getSpline(type,nband,spline);
 //   for(int isample=0;isample<nsample;++isample){
 //     assert(input[isample].size()==wavelengthIn.size());
-//     initSpline(spline,&(wavelengthIn[0]),&(input[isample][0]),nband);      
+//     initSpline(spline,&(wavelengthIn[0]),&(input[isample][0]),nband);
 //     for(int index=0;index<wavelengthOut.size();++index){
 //       if(type=="linear"){
 //         if(wavelengthOut[index]<wavelengthIn.back())
@@ -1563,14 +1634,14 @@ template<class T> void StatFactory::nearUp(const std::vector<T>& input, std::vec
   }
   int dimInput=input.size();
   int dimOutput=output.size();
-  
+
   for(int iin=0;iin<dimInput;++iin){
     for(int iout=0;iout<dimOutput/dimInput;++iout){
       int indexOutput=iin*dimOutput/dimInput+iout;
       if(indexOutput>=output.size()){
-	std::ostringstream s;
-	s<<"Error: indexOutput must be smaller than output.size()";
-	throw(s.str());
+  std::ostringstream s;
+  s<<"Error: indexOutput must be smaller than output.size()";
+  throw(s.str());
       }
       output[indexOutput]=input[iin];
     }
@@ -1680,7 +1751,7 @@ template<class T> void StatFactory::interpolateDown(double* input, int dim, std:
 //   while(f-y>=e||y-f>=e){
 //     if(f<y)
 //       x1=x;
-//     else 
+//     else
 //       x2=x;
 //     if(x1==x2)
 //       return x1;

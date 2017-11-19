@@ -1202,15 +1202,18 @@ unsigned long int ImgRasterGdal::getNvalid(int band)
 {
   unsigned long int nvalid=0;
   if(m_noDataValues.size()){
+    statfactory::StatFactory stat;
+    stat.setNoDataValues(m_noDataValues);
     std::vector<double> lineBuffer(nrOfCol());
     for(int irow=0;irow<nrOfRow();++irow){
       readData(lineBuffer,irow,band);
-      for(int icol=0;icol<nrOfCol();++icol){
-  if(isNoData(lineBuffer[icol]))
-    continue;
-  else
-    ++nvalid;
-      }
+      nvalid+=stat.nvalid(lineBuffer);
+      // for(int icol=0;icol<nrOfCol();++icol){
+      //   if(isNoData(lineBuffer[icol]))
+      //     continue;
+      //   else
+      //     ++nvalid;
+      // }
     }
     return nvalid;
   }
@@ -1224,22 +1227,7 @@ unsigned long int ImgRasterGdal::getNvalid(int band)
  **/
 unsigned long int ImgRasterGdal::getNinvalid(int band)
 {
-  unsigned long int nvalid=0;
-  if(m_noDataValues.size()){
-    std::vector<double> lineBuffer(nrOfCol());
-    for(int irow=0;irow<nrOfRow();++irow){
-      readData(lineBuffer,irow,band);
-      for(int icol=0;icol<nrOfCol();++icol){
-  if(isNoData(lineBuffer[icol]))
-    continue;
-  else
-    ++nvalid;
-      }
-    }
-    return (nrOfCol()*nrOfRow())-nvalid;
-  }
-  else
-    return(0);
+  return (nrOfCol()*nrOfRow())-getNvalid(band);
 }
 
 /**

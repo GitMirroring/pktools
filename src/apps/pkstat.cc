@@ -251,8 +251,10 @@ int main(int argc, char *argv[])
 
     int nband=band_opt.size();
     for(int iband=0;iband<nband;++iband){
-      minValue=(src_min_opt.size())? src_min_opt[0] : 0;
-      maxValue=(src_max_opt.size())? src_max_opt[0] : 0;
+      // minValue=(src_min_opt.size())? src_min_opt[0] : 0;
+      // maxValue=(src_max_opt.size())? src_max_opt[0] : 0;
+      minValue= 0;
+      maxValue= 0;
       for(int inodata=0;inodata<nodata_opt.size();++inodata){
         if(!inodata)
           imgReader.GDALSetNoDataValue(nodata_opt[0],band_opt[iband]);//only single no data can be set in GDALRasterBand (used for ComputeStatistics)
@@ -273,8 +275,19 @@ int main(int argc, char *argv[])
         double varValue;
         imgReader.readDataBlock(readBuffer,  0, imgReader.nrOfCol()-1, 0, imgReader.nrOfRow()-1, band_opt[0]);
         stat.setNoDataValues(nodata_opt);
-        stat.meanVar(readBuffer,meanValue,varValue);
+        stat.eraseNoData(readBuffer);
+        stat.clearNoData();
+        if(src_min_opt.size()&&src_max_opt.size())
+          stat.setThreshold(readBuffer,src_min_opt[0],src_max_opt[0]);
+        else if(src_min_opt.size())
+          stat.eraseBelow(readBuffer,src_min_opt[0]);
+        else if(src_max_opt.size())
+          stat.eraseAbove(readBuffer,src_max_opt[0]);
+        // stat.meanVar(readBuffer,meanValue,varValue);
+        meanValue=stat.mean(readBuffer);
+        varValue=stat.var(readBuffer);
         medianValue=stat.median(readBuffer);
+        // stat.minmax(readBuffer,readBuffer.begin(),readBuffer.end(),minValue,maxValue);
         stat.minmax(readBuffer,readBuffer.begin(),readBuffer.end(),minValue,maxValue);
         if(mean_opt[0])
           std::cout << "--mean " << meanValue << " ";
