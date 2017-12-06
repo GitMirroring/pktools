@@ -47,7 +47,7 @@ namespace rule{
 
 /**
  * @param app application specific option arguments
- * 
+ *
  * @return CE_None if success, CE_Failure if failure
  */
 CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
@@ -63,8 +63,8 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
   Optionpk<string> ogrformat_opt("f", "f", "Output sample dataset format","SQLite");
   Optionpk<string> ftype_opt("ft", "ftype", "Field type (only Real or Integer)", "Real");
   Optionpk<int> band_opt("b", "band", "Band index(es) to extract (0 based). Leave empty to use all bands");
-  Optionpk<unsigned short> bstart_opt("sband", "startband", "Start band sequence number"); 
-  Optionpk<unsigned short> bend_opt("eband", "endband", "End band sequence number"); 
+  Optionpk<unsigned short> bstart_opt("sband", "startband", "Start band sequence number");
+  Optionpk<unsigned short> bend_opt("eband", "endband", "End band sequence number");
   Optionpk<string> rule_opt("r", "rule", "Rule how to report image information per feature (only for vector sample). point (single point within polygon), allpoints (all points within polygon), centroid, mean, stdev, median, proportion, count, min, max, mode, sum, percentile.","centroid");
   Optionpk<double> srcnodata_opt("srcnodata", "srcnodata", "Invalid value(s) for input image");
   Optionpk<int> bndnodata_opt("bndnodata", "bndnodata", "Band(s) in input image to check if pixel is valid (used for srcnodata)", 0);
@@ -210,7 +210,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
       return(CE_Failure);
       break;
     }
-  
+
     const char* pszMessage;
     void* pProgressArg=NULL;
     GDALProgressFunc pfnProgress=GDALTermProgress;
@@ -250,7 +250,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
           double theY=uly-static_cast<double>(rand())/(RAND_MAX)*(uly-lry);
           pt.setX(theX);
           pt.setY(theY);
-          pointFeature->SetGeometry( &pt ); 
+          pointFeature->SetGeometry( &pt );
           if(sampleWriterOgr.createFeature(pointFeature) != OGRERR_NONE ){
             string errorString="Failed to create feature in vector dataset";
             throw(errorString);
@@ -263,7 +263,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
         }
       }
       else if(grid_opt.size()){
-        //create systematic grid of points 
+        //create systematic grid of points
         double ulx,uly,lrx,lry;
         this->getBoundingBox(ulx,uly,lrx,lry);
         if(uly-grid_opt[0]/2<lry&&ulx+grid_opt[0]/2>lrx){
@@ -286,7 +286,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
             pointFeature=sampleWriterOgr.createFeature();
             pt.setX(theX);
             pt.setY(theY);
-            pointFeature->SetGeometry( &pt ); 
+            pointFeature->SetGeometry( &pt );
             if(sampleWriterOgr.createFeature(pointFeature) != OGRERR_NONE ){
               string errorString="Failed to create feature in vector dataset";
               throw(errorString);
@@ -363,7 +363,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
           break;
         }
       }
-    
+
       //support multiple layers
       int nlayerRead=sampleReaderOgr.getDataSource()->GetLayerCount();
       int ilayerWrite=0;
@@ -427,7 +427,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
               buffer_opt[0]=1;
           }
         }
-      
+
         //extend bounding box with buffer
         if(buffer_opt.size()){
           layer_uli-=buffer_opt[0];
@@ -464,10 +464,10 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
             break;
           }
         }
-    
+
         float theThreshold=(threshold_opt.size()==layer_opt.size())? threshold_opt[layerIndex]: threshold_opt[0];
         cout << "processing layer " << currentLayername << endl;
-      
+
         bool createPolygon=true;
         if(find(rule_opt.begin(),rule_opt.end(),"allpoints")!=rule_opt.end())
           createPolygon=false;
@@ -572,7 +572,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
           try{
             if(wkbFlatten(poGeometry->getGeometryType()) == wkbPoint ){
               OGRPoint readPoint = *((OGRPoint *) poGeometry);
-            
+
               double i_centre,j_centre;
               this->geo2image(readPoint.getX(),readPoint.getY(),i_centre,j_centre);
               //nearest neighbour
@@ -596,7 +596,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
               //check if j is out of bounds
               if(static_cast<int>(uli)<0||static_cast<int>(lri)>=this->nrOfCol())
                 continue;
-            
+
               OGRPoint ulPoint,urPoint,llPoint,lrPoint;
               OGRPolygon writePolygon;
               OGRPoint writePoint;
@@ -789,15 +789,14 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
               if(calculateSpatialStatistics||!createPolygon){
                 Vector2d<double> polyValues;
                 vector<double> polyClassValues;
-	    
+
                 if(class_opt.size()){
                   polyClassValues.resize(class_opt.size());
                   //initialize
                   for(int iclass=0;iclass<class_opt.size();++iclass)
                     polyClassValues[iclass]=0;
                 }
-                else
-                  polyValues.resize(nband);
+                polyValues.resize(nband);
 
                 OGRPoint thePoint;
                 for(int j=ulj;j<=lrj;++j){
@@ -879,22 +878,22 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
                         }
                       }
                     }
-                    if(valid&&class_opt.size()){
-                      short value=0;
-                      switch( fieldType ){
-                      case OFTInteger:
-                        value=((readValuesInt[0])[indexJ])[indexI];
-                        break;
-                      case OFTReal:
-                        value=((readValuesReal[0])[indexJ])[indexI];
-                        break;
-                      }
-                      for(int iclass=0;iclass<class_opt.size();++iclass){
-                        if(value==class_opt[iclass])
-                          polyClassValues[iclass]+=1;
-                      }
-                    }
-                    else if(valid){
+                    // if(valid&&class_opt.size()){
+                    //   short value=0;
+                    //   switch( fieldType ){
+                    //   case OFTInteger:
+                    //     value=((readValuesInt[0])[indexJ])[indexI];
+                    //     break;
+                    //   case OFTReal:
+                    //     value=((readValuesReal[0])[indexJ])[indexI];
+                    //     break;
+                    //   }
+                    //   for(int iclass=0;iclass<class_opt.size();++iclass){
+                    //     if(value==class_opt[iclass])
+                    //       polyClassValues[iclass]+=1;
+                    //   }
+                    // }
+                    if(valid){
                       for(int iband=0;iband<nband;++iband){
                         int theBand=(band_opt.size()) ? band_opt[iband] : iband;
                         double value=0;
@@ -906,7 +905,12 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
                           value=((readValuesReal[iband])[indexJ])[indexI];
                           break;
                         }
-
+                        if(!iband&&class_opt.size()){
+                          for(int iclass=0;iclass<class_opt.size();++iclass){
+                            if(value==class_opt[iclass])
+                              polyClassValues[iclass]+=1;
+                          }
+                        }
                         if(verbose_opt[0]>1)
                           std::cout << ": " << value << std::endl;
                         if(!createPolygon){//write all points within polygon
@@ -938,7 +942,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
                           polyValues[iband].push_back(value);
                         }
                       }//iband
-                    }//else (not class_opt.size())
+                    }
                     if(valid&&!createPolygon){
                       //write feature
                       if(verbose_opt[0]>1)
@@ -1040,7 +1044,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
                       case(rule::point):
                       case(rule::centroid):
                         theValue.push_back(polyValues[iband].back());
-		      fieldname.push_back(fs.str());
+                      fieldname.push_back(fs.str());
                       break;
                       default://not supported
                         break;
@@ -1215,7 +1219,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
                 }
                 else if(wkbFlatten(poGeometry->getGeometryType()) == wkbMultiPolygon){
                   // if(readMultiPolygon.PointOnSurface(&readPoint)!=OGRERR_NONE)
-		  readMultiPolygon.Centroid(&readPoint);
+                  readMultiPolygon.Centroid(&readPoint);
                 }
                 double i,j;
                 this->geo2image(readPoint.getX(),readPoint.getY(),i,j);
@@ -1311,15 +1315,14 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
 
                 Vector2d<double> polyValues;
                 vector<double> polyClassValues;
-	    
+
                 if(class_opt.size()){
                   polyClassValues.resize(class_opt.size());
                   //initialize
                   for(int iclass=0;iclass<class_opt.size();++iclass)
                     polyClassValues[iclass]=0;
                 }
-                else
-                  polyValues.resize(nband);
+                polyValues.resize(nband);
 
                 OGRPoint thePoint;
                 for(int j=ulj;j<=lrj;++j){
@@ -1346,7 +1349,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
                       if(!readMultiPolygon.Contains(&thePoint))
                         continue;
                     }
-		  
+
                     bool valid=true;
                     if(srcnodata_opt.size()){
                       for(int vband=0;vband<bndnodata_opt.size();++vband){
@@ -1400,66 +1403,71 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
                         }
                       }
                     }
-                    if(class_opt.size()){
-                      short value=0;
+                    // if(class_opt.size()){
+                    //   short value=0;
+                    //   switch( fieldType ){
+                    //   case OFTInteger:
+                    //     value=((readValuesInt[0])[indexJ])[indexI];
+                    //     break;
+                    //   case OFTReal:
+                    //     value=((readValuesReal[0])[indexJ])[indexI];
+                    //     break;
+                    //   }
+                    //   for(int iclass=0;iclass<class_opt.size();++iclass){
+                    //     if(value==class_opt[iclass])
+                    //       polyClassValues[iclass]+=1;
+                    //   }
+                    // }
+                    // else{
+                    for(int iband=0;iband<nband;++iband){
+                      int theBand=(band_opt.size()) ? band_opt[iband] : iband;
+                      double value=0;
                       switch( fieldType ){
                       case OFTInteger:
-                        value=((readValuesInt[0])[indexJ])[indexI];
+                        value=((readValuesInt[iband])[indexJ])[indexI];
                         break;
                       case OFTReal:
-                        value=((readValuesReal[0])[indexJ])[indexI];
+                        value=((readValuesReal[iband])[indexJ])[indexI];
                         break;
                       }
-                      for(int iclass=0;iclass<class_opt.size();++iclass){
-                        if(value==class_opt[iclass])
-                          polyClassValues[iclass]+=1;
+
+                      if(!iband&&class_opt.size()){
+                        for(int iclass=0;iclass<class_opt.size();++iclass){
+                          if(value==class_opt[iclass])
+                            polyClassValues[iclass]+=1;
+                        }
                       }
-                    }
-                    else{
-                      for(int iband=0;iband<nband;++iband){
-                        int theBand=(band_opt.size()) ? band_opt[iband] : iband;
-                        double value=0;
+                      if(verbose_opt[0]>1)
+                        std::cout << ": " << value << std::endl;
+                      if(!createPolygon){//write all points within polygon
+                        string fieldname;
+                        ostringstream fs;
+                        if(rule_opt.size()>1||nband==1)
+                          fs << "allpoints";
+                        if(nband>1)
+                          fs << "b" << theBand;
+                        fieldname=fs.str();
+                        int fieldIndex=writePointFeature->GetFieldIndex(fieldname.c_str());
+                        if(fieldIndex<0){
+                          cerr << "field " << fieldname << " was not found" << endl;
+                          return(CE_Failure);
+                        }
+                        if(verbose_opt[0]>1)
+                          std::cout << "set field " << fieldname << " to " << value << std::endl;
                         switch( fieldType ){
                         case OFTInteger:
-                          value=((readValuesInt[iband])[indexJ])[indexI];
-                          break;
                         case OFTReal:
-                          value=((readValuesReal[iband])[indexJ])[indexI];
+                          writePointFeature->SetField(fieldname.c_str(),value);
+                          break;
+                        default://not supported
+                          assert(0);
                           break;
                         }
-
-                        if(verbose_opt[0]>1)
-                          std::cout << ": " << value << std::endl;
-                        if(!createPolygon){//write all points within polygon
-                          string fieldname;
-                          ostringstream fs;
-                          if(rule_opt.size()>1||nband==1)
-                            fs << "allpoints";
-                          if(nband>1)
-                            fs << "b" << theBand;
-                          fieldname=fs.str();
-                          int fieldIndex=writePointFeature->GetFieldIndex(fieldname.c_str());
-                          if(fieldIndex<0){
-                            cerr << "field " << fieldname << " was not found" << endl;
-                            return(CE_Failure);
-                          }
-                          if(verbose_opt[0]>1)
-                            std::cout << "set field " << fieldname << " to " << value << std::endl;
-                          switch( fieldType ){
-                          case OFTInteger:
-                          case OFTReal:
-                            writePointFeature->SetField(fieldname.c_str(),value);
-                            break;
-                          default://not supported
-                            assert(0);
-                            break;
-                          }
-                        }
-                        else{
-                          polyValues[iband].push_back(value);
-                        }
-                      }//iband
-                    }//else (not class_opt.size())
+                      }
+                      else{
+                        polyValues[iband].push_back(value);
+                      }
+                    }//iband
                     if(!createPolygon){
                       //todo: only if valid feature?
                       //write feature
@@ -1561,7 +1569,7 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
                       case(rule::centroid):
                       case(rule::point):
                         theValue.push_back(polyValues[iband].back());
-		      fieldname.push_back(fs.str());
+                      fieldname.push_back(fs.str());
                       break;
                       default://not supported
                         break;
@@ -1642,4 +1650,3 @@ CPLErr ImgRasterGdal::extractOgr(const AppFactory& app){
     return(CE_Failure);
   }
 }
-
