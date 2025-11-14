@@ -329,8 +329,10 @@ CPLErr ImgCollection::crop(ImgRasterGdal& imgWriter, const AppFactory& app){
       throw(errorString);
     }
     try{
-      ncropcol=abs(static_cast<unsigned int>(ceil((lrx_opt[0]-ulx_opt[0])/dx)));
-      ncroprow=abs(static_cast<unsigned int>(ceil((uly_opt[0]-lry_opt[0])/dy)));
+      //ncropcol=abs(static_cast<unsigned int>(ceil((lrx_opt[0]-ulx_opt[0])/dx)));
+      //ncroprow=abs(static_cast<unsigned int>(ceil((uly_opt[0]-lry_opt[0])/dy)));
+      ncropcol = static_cast<unsigned int>(std::ceil(std::fabs((lrx_opt[0] - ulx_opt[0]) / dx)));
+      ncroprow = static_cast<unsigned int>(std::ceil(std::fabs((uly_opt[0] - lry_opt[0]) / dy)));
       maskReader.open(ncropcol,ncroprow,1,GDT_Float64);
       double gt[6];
       gt[0]=ulx_opt[0];
@@ -425,8 +427,10 @@ CPLErr ImgCollection::crop(ImgRasterGdal& imgWriter, const AppFactory& app){
       }
       (*imit)->geo2image(cropulx+(magicX-1.0)*(*imit)->getDeltaX(),cropuly-(magicY-1.0)*(*imit)->getDeltaY(),uli,ulj);
       (*imit)->geo2image(croplrx+(magicX-2.0)*(*imit)->getDeltaX(),croplry-(magicY-2.0)*(*imit)->getDeltaY(),lri,lrj);
-      ncropcol=abs(static_cast<unsigned int>(ceil((croplrx-cropulx)/dx)));
-      ncroprow=abs(static_cast<unsigned int>(ceil((cropuly-croplry)/dy)));
+      //ncropcol=abs(static_cast<unsigned int>(ceil((croplrx-cropulx)/dx)));
+      //ncroprow=abs(static_cast<unsigned int>(ceil((cropuly-croplry)/dy)));
+      ncropcol = static_cast<unsigned int>(std::ceil(std::fabs((croplrx - cropulx) / dx)));
+      ncroprow = static_cast<unsigned int>(std::ceil(std::fabs((cropuly - croplry) / dy)));
     }
     else{
       double magicX=1,magicY=1;
@@ -462,8 +466,10 @@ CPLErr ImgCollection::crop(ImgRasterGdal& imgWriter, const AppFactory& app){
       (*imit)->geo2image(cropulx+(magicX-1.0)*(*imit)->getDeltaX(),cropuly-(magicY-1.0)*(*imit)->getDeltaY(),uli,ulj);
       (*imit)->geo2image(croplrx+(magicX-2.0)*(*imit)->getDeltaX(),croplry-(magicY-2.0)*(*imit)->getDeltaY(),lri,lrj);
 
-      ncropcol=abs(static_cast<unsigned int>(ceil((croplrx-cropulx)/dx)));
-      ncroprow=abs(static_cast<unsigned int>(ceil((cropuly-croplry)/dy)));
+      //ncropcol=abs(static_cast<unsigned int>(ceil((croplrx-cropulx)/dx)));
+      //ncroprow=abs(static_cast<unsigned int>(ceil((cropuly-croplry)/dy)));
+      ncropcol = static_cast<unsigned int>(std::ceil(std::fabs((croplrx - cropulx) / dx)));
+      ncroprow = static_cast<unsigned int>(std::ceil(std::fabs((cropuly - croplry) / dy)));
       uli=floor(uli);
       ulj=floor(ulj);
       lri=floor(lri);
